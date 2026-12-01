@@ -1,17 +1,28 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Engine,
   // EngineStore
 } from "@babylonjs/core";
-import { createScene } from "../scene/createScene";
 import "./BabylonViewer.css";
+import { createScene } from "../scene/createScene";
+import type {
+  OnModelReadyType,
+  SceneControllerType,
+} from "../scene/sceneControllerType";
 
-// Просмотрщик Babylon. Отвечает только за жизненный цикл: Engine, render loop, resize, dispose. Код сцены — в src/scene/.
-//  React создаёт <canvas> в DOM, через useRef мы получаем на него ссылку и в useEffect отдаём движку. Дальше React в содержимое канваса не вмешивается — рисует Babylon.
-//  Влженность: экран ← канвас (CSS) ← viewport камеры ← то, что камера видит в мире сцены.
+// Просмотрщик Babylon (React-компонент). Отвечает за жизненный цикл Babylon: Engine, render loop, resize, dispose.
+// Код сцены — в src/scene/, React в него не вмешивается.
+//  React создаёт <canvas> в DOM, через useRef мы получаем на него ссылку и в useEffect отдаём движку.
+//  Дальше React в содержимое канваса не вмешивается — рисует Babylon.
+// Связь со сценой: когда модель загружена, сцена передаёт пульт через onModelReady.
+//  React хранит его в state и отдаёт команды только через методы пульта, к объектам Babylon напрямую не обращается.
+//  Вложенность: экран ← канвас (CSS) ← viewport камеры ← то, что камера видит в мире сцены.
 
 export function BabylonViewer() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [controller, setController] = useState<SceneControllerType | null>(
+    null
+  );
 
   // Effect запускается после монтирования, когда <canvas> уже в DOM.
   // [] — запускается один раз за.
@@ -23,7 +34,11 @@ export function BabylonViewer() {
     // Engine — посредник между кодом и видеокартой: держит WebGL-контекст канваса,
     // загружает данные на GPU и рисует кадры. true = сглаживание (antialias)
     const engine = new Engine(canvas, true);
-    const scene = createScene(engine);
+    // временно: в шаге 3 заменится на setController.
+    const onModelReady: OnModelReadyType = (readyController) => {
+      setController(readyController);
+    };
+    const scene = createScene(engine, onModelReady);
 
     // Цикл кадров (через requestAnimationFrame): функция вызывается перед каждым обновлением экрана.
     // scene.render() рисует один кадр.
@@ -47,7 +62,28 @@ export function BabylonViewer() {
     };
   }, []);
 
-  return <canvas ref={canvasRef} className="babylon-canvas" />;
+  return (
+    <>
+      <canvas ref={canvasRef} className="babylon-canvas" />
+      {/* ВРЕМЕННО: в A4 кнопки переедут в отдельный компонент панели со стилями в CSS */}
+      <div className="viewer-controls">
+        <button
+          type="button"
+          disabled={!controller}
+          onClick={() => controller?.resetView()}
+        >
+          Reset view
+        </button>
+        <button
+          type="button"
+          disabled={!controller}
+          onClick={() => controller?.setAxesVisible(false)} // true — временно. В A3 появится useState видимости осей
+        >
+          Show axes
+        </button>
+      </div>
+    </>
+  );
 }
 
 // служебный вывод в консоль - проверка функции очистки

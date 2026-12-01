@@ -13,10 +13,17 @@ import {
 import { loadTeethModel } from "./loadTeethModel";
 import { frameCamera } from "./frameCamera";
 import { enableNaturalPanning } from "./naturalPanning";
+import type {
+  OnModelReadyType,
+  SceneControllerType,
+} from "./sceneControllerType";
 
 const SHOW_AXES = true; // Показать оси (X — красная, Y — зелёная, Z — синяя)
 
-export function createScene(engine: AbstractEngine): Scene {
+export function createScene(
+  engine: AbstractEngine,
+  onModelReady: OnModelReadyType
+): Scene {
   const scene = new Scene(engine);
   scene.clearColor = new Color4(0.09, 0.09, 0.11, 1);
 
@@ -63,14 +70,15 @@ export function createScene(engine: AbstractEngine): Scene {
 
   // Загрузка асинхронная: сцена возвращается сразу, модель появится, когда скачается.
   // void — явно говорим «промис не ждём»; ошибки ловятся внутри showTeethModel.
-  void showTeethModel(scene, camera);
+  void showTeethModel(scene, camera, onModelReady);
   return scene;
 }
 
 // Дожидается модели и настраивает под неё сцену.
 async function showTeethModel(
   scene: Scene,
-  camera: ArcRotateCamera
+  camera: ArcRotateCamera,
+  onModelReady: OnModelReadyType
 ): Promise<void> {
   try {
     const teeth = await loadTeethModel(scene);
@@ -81,6 +89,8 @@ async function showTeethModel(
     if (SHOW_AXES) {
       new AxesViewer(scene, teeth.getBoundingInfo().boundingSphere.radiusWorld);
     }
+    // Последний шаг: сцена полностью настроена — отдаю пульт в React.
+    onModelReady(createSceneController());
 
     // ОШИБКИ ЛОВЯТСЯ ТУТ:
     // когда файл загрузился, но меша в нём нет
@@ -90,3 +100,32 @@ async function showTeethModel(
     console.error("[teeth] не удалось загрузить модель:", error); //пока что просто пишу в консоль, позже можно показать сообщение на экране
   }
 }
+
+// Создаёт пульт. Вызывается, только когда сцена полностью настроена.
+// В A1 методы — заглушки: проверяем саму связь React ↔ сцена.
+// В A2 сюда придёт camera, в A3 — axes.
+function createSceneController(): SceneControllerType {
+  return {
+    resetView() {
+      console.info("[scene] resetView — заглушка, логика в A2");
+    },
+    setAxesVisible(visible) {
+      console.info(
+        "[scene] setAxesVisible:",
+        visible,
+        "— заглушка, логика в A3"
+      );
+    },
+  };
+}
+
+// сцена создаст методы для управления setAxesVisible и resetView - они будут вызываться в реакт
+// onModelReady  - дает отмашку реакту, что сцена собрана и интерфейс может ей управлять(кнопки активны)
+
+// Как идут события
+// BabylonViewer в useEffect создаёт Engine и вызывает createScene(engine, { onModelReady }).
+// createScene настраивает камеру и свет, запускает загрузку и сразу возвращает Scene, как сейчас. Сцена нужна React для render loop.
+// Кнопки неактивны: пульта ещё нет.
+// Модель скачалась. showTeethModel выполняет frameCamera, а позже в A2 — storeState(), в A3 — создание осей.
+// Всё настроено: showTeethModel создаёт пульт и вызывает onModelReady(controller).
+// React сохраняет пульт, перерисовывается, кнопки становятся активными.
