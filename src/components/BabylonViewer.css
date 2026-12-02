@@ -10,9 +10,15 @@
 
 /* ВРЕМЕННО (A1): в A4 панель переедет в отдельный компонент со своим CSS */
 .viewer-controls {
+  height: 30px;
   position: absolute;
   top: 8px;
   left: 8px;
   display: flex;
   gap: 8px;
+}
+
+html,
+body {
+  overscroll-behavior: none;
 }

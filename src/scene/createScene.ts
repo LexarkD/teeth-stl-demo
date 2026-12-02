@@ -42,6 +42,12 @@ export function createScene(
   camera.wheelDeltaPercentage = 0.01;
   // Естественный зум щипком
   camera.useNaturalPinchZoom = true;
+  // Отключил инерцию сдвига, зума и вращения
+  camera.inertia = 0; // вращение и зум
+  camera.panningInertia = 0; // сдвиг двумя пальцами
+  // Отключаю дефолтный сброс по двойному табу и кнопке "\", для этого сделана кнопка "Reset view"
+  camera.useInputToRestoreState = false;
+
   // Сдвиг с пальцем 1:1
   enableNaturalPanning(camera);
 
@@ -83,14 +89,21 @@ async function showTeethModel(
   try {
     const teeth = await loadTeethModel(scene);
     if (!teeth) return; // сцену уничтожили, пока модель грузилась
-
+    // NOTE: Навожу камеру на модель
     frameCamera(camera, teeth);
+
+    // storeState() сохраняет alpha, beta, radius и target — к ним вернёт restoreState().
+    // Для приложение это - "Запомнить вид как исходный"
+    // после frameCamera- камера уже наведена на модель.
+    // Обязательно до onModelReady: иначе кнопка Reset view станет активной раньше,
+    // чем появится вид, к которому можно вернуться.
+    camera.storeState();
 
     if (SHOW_AXES) {
       new AxesViewer(scene, teeth.getBoundingInfo().boundingSphere.radiusWorld);
     }
     // Последний шаг: сцена полностью настроена — отдаю пульт в React.
-    onModelReady(createSceneController());
+    onModelReady(createSceneController(camera));
 
     // ОШИБКИ ЛОВЯТСЯ ТУТ:
     // когда файл загрузился, но меша в нём нет
@@ -102,12 +115,14 @@ async function showTeethModel(
 }
 
 // Создаёт пульт. Вызывается, только когда сцена полностью настроена.
-// В A1 методы — заглушки: проверяем саму связь React ↔ сцена.
-// В A2 сюда придёт camera, в A3 — axes.
-function createSceneController(): SceneControllerType {
+
+function createSceneController(camera: ArcRotateCamera): SceneControllerType {
   return {
     resetView() {
-      console.info("[scene] resetView — заглушка, логика в A2");
+      // Возвращает камеру к виду, сохранённому storeState() в showTeethModel.
+      // инерция обнуляется — камера не «докрутится» после сброса
+      //restoreState() возвращает boolean значение - есть ли вид сохраненный через storeState(). Мне это значение не нужно
+      camera.restoreState();
     },
     setAxesVisible(visible) {
       console.info(
