@@ -17,6 +17,7 @@ import type {
   OnModelReadyType,
   SceneControllerType,
 } from "./sceneControllerType";
+import { enableAdaptiveRotation } from "./adaptiveRotation";
 
 export function createScene(
   engine: AbstractEngine,
@@ -48,6 +49,8 @@ export function createScene(
 
   // Сдвиг с пальцем 1:1
   enableNaturalPanning(camera);
+  //Вращение - свайп на ширину канваса вращает модель на 90° на любом экране
+  enableAdaptiveRotation(camera);
 
   // Настройка жеста двумя пальцами —  либо режим сдвиг, либо режим зум. Иначе -ложные срабатывания на сенсорном экране
   const pointers = camera.inputs.attached["pointers"];
