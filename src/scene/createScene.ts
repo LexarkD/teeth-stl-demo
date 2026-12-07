@@ -18,8 +18,6 @@ import type {
   SceneControllerType,
 } from "./sceneControllerType";
 
-const SHOW_AXES = true; // Показать оси (X — красная, Y — зелёная, Z — синяя)
-
 export function createScene(
   engine: AbstractEngine,
   onModelReady: OnModelReadyType
@@ -99,11 +97,17 @@ async function showTeethModel(
     // чем появится вид, к которому можно вернуться.
     camera.storeState();
 
-    if (SHOW_AXES) {
-      new AxesViewer(scene, teeth.getBoundingInfo().boundingSphere.radiusWorld);
-    }
+    // Оси координат: X — красная, Y — зелёная, Z — синяя.
+    // Длина осей — радиус модели, чтобы они были соизмеримы с ней.
+    // При загрузке оси скрыты
+    const axes = new AxesViewer(
+      scene,
+      teeth.getBoundingInfo().boundingSphere.radiusWorld
+    );
+    setAxesEnabled(axes, false);
+
     // Последний шаг: сцена полностью настроена — отдаю пульт в React.
-    onModelReady(createSceneController(camera));
+    onModelReady(createSceneController(camera, axes));
 
     // ОШИБКИ ЛОВЯТСЯ ТУТ:
     // когда файл загрузился, но меша в нём нет
@@ -116,7 +120,10 @@ async function showTeethModel(
 
 // Создаёт пульт. Вызывается, только когда сцена полностью настроена.
 
-function createSceneController(camera: ArcRotateCamera): SceneControllerType {
+function createSceneController(
+  camera: ArcRotateCamera,
+  axes: AxesViewer
+): SceneControllerType {
   return {
     resetView() {
       // Возвращает камеру к виду, сохранённому storeState() в showTeethModel.
@@ -125,22 +132,29 @@ function createSceneController(camera: ArcRotateCamera): SceneControllerType {
       camera.restoreState();
     },
     setAxesVisible(visible) {
-      console.info(
-        "[scene] setAxesVisible:",
-        visible,
-        "— заглушка, логика в A3"
-      );
+      setAxesEnabled(axes, visible);
     },
   };
 }
 
-// сцена создаст методы для управления setAxesVisible и resetView - они будут вызываться в реакт
-// onModelReady  - дает отмашку реакту, что сцена собрана и интерфейс может ей управлять(кнопки активны)
+// Показывает или скрывает оси. У AxesViewer нет своего переключателя видимости,
+// поэтому включаю/выключаю три узла осей (TransformNode).
+// setEnabled(false) выключает узел вместе с дочерними мешами — стрелками осей:
+// Babylon их не обрабатывает и не рисует.
+function setAxesEnabled(axes: AxesViewer, enabled: boolean): void {
+  axes.xAxis.setEnabled(enabled);
+  axes.yAxis.setEnabled(enabled);
+  axes.zAxis.setEnabled(enabled);
+}
 
-// Как идут события
-// BabylonViewer в useEffect создаёт Engine и вызывает createScene(engine, { onModelReady }).
-// createScene настраивает камеру и свет, запускает загрузку и сразу возвращает Scene, как сейчас. Сцена нужна React для render loop.
-// Кнопки неактивны: пульта ещё нет.
-// Модель скачалась. showTeethModel выполняет frameCamera, а позже в A2 — storeState(), в A3 — создание осей.
-// Всё настроено: showTeethModel создаёт пульт и вызывает onModelReady(controller).
-// React сохраняет пульт, перерисовывается, кнопки становятся активными.
+// сцена создаст методы для управления setAxesVisible и resetView - они будут вызываться в реакт
+// onModelReady  - для реакта означает, что сцена собрана и интерфейс может ей управлять(кнопки активны)
+
+// Как идут события:
+// 1. BabylonViewer в useEffect создаёт Engine и вызывает createScene(engine, onModelReady).
+// 2. createScene настраивает камеру и свет, запускает загрузку модели и сразу возвращает Scene:
+//    React нужна сцена для render loop. Пульта ещё нет — кнопки неактивны.
+// 3. Модель загрузилась. showTeethModel наводит камеру (frameCamera), запоминает исходный вид (storeState), и создаёт оси — скрытыми.
+// 4. Сцена настроена: showTeethModel создаёт пульт (resetView, setAxesVisible) и вызывает onModelReady(controller).
+// 5. React сохраняет пульт в state и перерисовывается — кнопки становятся активными.
+// Если сцену уничтожили во время загрузки (StrictMode) или загрузка упала, шаги 4–5 не наступают.

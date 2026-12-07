@@ -23,9 +23,12 @@ export function BabylonViewer() {
   const [controller, setController] = useState<SceneControllerType | null>(
     null
   );
+  // Видны ли оси. Владелец значения — React: сцена только выполняет команду.
+  // Начальное значение совпадает со сценой: оси создаются скрытыми.
+  const [axesVisibleState, setAxesVisibleState] = useState(false);
 
   // Effect запускается после монтирования, когда <canvas> уже в DOM.
-  // [] — запускается один раз за.
+  // [] — запускается один раз
   // В dev StrictMode делает mount -> cleanup -> mount - проверка функции очистки.
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -62,10 +65,19 @@ export function BabylonViewer() {
     };
   }, []);
 
+  // Переключает оси: запоминает новое значение и сообщает его сцене.
+  function toggleAxes() {
+    if (!controller) return; // пульта нет — модель ещё не загружена
+    const nextState = !axesVisibleState;
+    //setAxesVisibleState -  состояние компонента
+    setAxesVisibleState(nextState);
+    //setAxesVisible - метод контроллера
+    controller.setAxesVisible(nextState);
+  }
+
   return (
     <>
       <canvas ref={canvasRef} className="babylon-canvas" />
-      {/* ВРЕМЕННО: в A4 кнопки переедут в отдельный компонент панели со стилями в CSS */}
       <div className="viewer-controls">
         <button
           type="button"
@@ -77,9 +89,10 @@ export function BabylonViewer() {
         <button
           type="button"
           disabled={!controller}
-          onClick={() => controller?.setAxesVisible(false)} // true — временно. В A3 появится useState видимости осей
+          aria-pressed={axesVisibleState}
+          onClick={toggleAxes}
         >
-          Show axes
+          {axesVisibleState ? "Hide axes" : "Show axes"}
         </button>
       </div>
     </>
