@@ -9,6 +9,7 @@ import type {
   OnModelReadyType,
   SceneControllerType,
 } from "../scene/sceneControllerType";
+import { ViewerControls } from "./ViewerControls";
 
 // Просмотрщик Babylon (React-компонент). Отвечает за жизненный цикл Babylon: Engine, render loop, resize, dispose.
 // Код сцены — в src/scene/, React в него не вмешивается.
@@ -23,9 +24,6 @@ export function BabylonViewer() {
   const [controller, setController] = useState<SceneControllerType | null>(
     null
   );
-  // Видны ли оси. Владелец значения — React: сцена только выполняет команду.
-  // Начальное значение совпадает со сценой: оси создаются скрытыми.
-  const [axesVisibleState, setAxesVisibleState] = useState(false);
 
   // Effect запускается после монтирования, когда <canvas> уже в DOM.
   // [] — запускается один раз
@@ -37,7 +35,8 @@ export function BabylonViewer() {
     // Engine — посредник между кодом и видеокартой: держит WebGL-контекст канваса,
     // загружает данные на GPU и рисует кадры. true = сглаживание (antialias)
     const engine = new Engine(canvas, true);
-    // временно: в шаге 3 заменится на setController.
+    // Сохраняю контроллер в state — компонент перерисуется, кнопки станут активными.
+
     const onModelReady: OnModelReadyType = (readyController) => {
       setController(readyController);
     };
@@ -65,37 +64,11 @@ export function BabylonViewer() {
     };
   }, []);
 
-  // Переключает оси: запоминает новое значение и сообщает его сцене.
-  function toggleAxes() {
-    if (!controller) return; // пульта нет — модель ещё не загружена
-    const nextState = !axesVisibleState;
-    //setAxesVisibleState -  состояние компонента
-    setAxesVisibleState(nextState);
-    //setAxesVisible - метод контроллера
-    controller.setAxesVisible(nextState);
-  }
-
   return (
-    <>
+    <div className="babylon-viewer">
       <canvas ref={canvasRef} className="babylon-canvas" />
-      <div className="viewer-controls">
-        <button
-          type="button"
-          disabled={!controller}
-          onClick={() => controller?.resetView()}
-        >
-          Reset view
-        </button>
-        <button
-          type="button"
-          disabled={!controller}
-          aria-pressed={axesVisibleState}
-          onClick={toggleAxes}
-        >
-          {axesVisibleState ? "Hide axes" : "Show axes"}
-        </button>
-      </div>
-    </>
+      <ViewerControls controller={controller} />
+    </div>
   );
 }
 

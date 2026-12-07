@@ -2,9 +2,7 @@
 // React знает только эти методы и ничего не знает о камере, осях и Babylon.
 // Пульт создаётся, когда модель загружена и сцена настроена, и приходит в React через onModelReady.
 export type SceneControllerType = {
-  // Вернуть камеру к исходному виду (A2).
   resetView(): void;
-  // Показать или скрыть оси координат (A3).
   setAxesVisible(visible: boolean): void;
 };
 

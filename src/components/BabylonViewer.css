@@ -1,3 +1,9 @@
+.babylon-viewer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
 .babylon-canvas {
   display: block; /* у inline канваса снизу щель, из-за неё появляется скролл */
   width: 100%;
@@ -6,19 +12,4 @@
   /* Браузер не обрабатывает жесты на канвасе сам (не скроллит и не масштабирует страницу):
      касания уходят в Babylon (camera.attachControl), свайп вращает модель */
   touch-action: none;
-}
-
-/* ВРЕМЕННО (A1): в A4 панель переедет в отдельный компонент со своим CSS */
-.viewer-controls {
-  height: 30px;
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  display: flex;
-  gap: 8px;
-}
-
-html,
-body {
-  overscroll-behavior: none;
 }
