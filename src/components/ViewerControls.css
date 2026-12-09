@@ -11,51 +11,33 @@
 }
 
 .viewer-controls button {
-  min-height: 44px; /* минимальная удобная высота для пальца */
+  min-height: 44px;
   min-width: 120px;
   padding: 0 16px;
   border: 1px solid rgba(0, 0, 0, 0.15);
   border-radius: 8px;
-  background: rgba(
-    255,
-    255,
-    255,
-    0.85
-  ); /* светлая, модель слегка просвечивает */
+  background: #fff;
   color: #1a1a1e;
-  /* font: inherit; кнопки по умолчанию не наследуют шрифт страницы */
   font-size: 15px;
   cursor: pointer;
   user-select: none; /* долгое нажатие на телефоне не выделяет текст */
   -webkit-tap-highlight-color: transparent; /* без синей вспышки при тапе на Android */
 }
-
-/* Наведение — только там, где оно есть (мышь). На сенсорном экране :hover «залипает» после тапа. */
 @media (hover: hover) {
   .viewer-controls button:hover:not(:disabled) {
-    background: #fff;
+    background: rgba(255, 255, 255, 0.85);
   }
 }
 
-/* Нажатие — видимый отклик. */
 .viewer-controls button:active:not(:disabled) {
-  background: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.455);
 }
 
-/* Модель ещё грузится. */
 .viewer-controls button:disabled {
   opacity: 0.5;
   cursor: default;
 }
 
-/* Переключатель включён (оси видны). */
-.viewer-controls button[aria-pressed="true"] {
-  background: #fff;
-  border-color: #575757;
-  box-shadow: inset 0 0 0 1px #575757;
-}
-
-/* Рамка фокуса — только при работе с клавиатуры, не после клика мышью. */
 .viewer-controls button:focus-visible {
   outline: 2px solid #033e9d;
   outline-offset: 2px;
