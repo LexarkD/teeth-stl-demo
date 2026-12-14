@@ -6,23 +6,22 @@ import {
   PointLight,
   Scene,
   Vector3,
-  AxesViewer,
   ArcRotateCameraPointersInput,
   type AbstractEngine,
 } from "@babylonjs/core";
 import { loadTeethModel } from "./loadTeethModel";
 import { frameCamera } from "./frameCamera";
 import { enableNaturalPanning } from "./naturalPanning";
-import type {
-  OnModelReadyType,
-  SceneControllerType,
-} from "./sceneControllerType";
+import type { OnModelReadyType } from "./sceneControllerType";
 import { enableAdaptiveRotation } from "./adaptiveRotation";
+import { createSceneController } from "./createSceneController";
+import { createAxes } from "./axes";
 
-export function createScene(
+//NOTE: Создает сцену
+export const createScene = (
   engine: AbstractEngine,
   onModelReady: OnModelReadyType
-): Scene {
+): Scene => {
   const scene = new Scene(engine);
   scene.clearColor = new Color4(0.09, 0.09, 0.11, 1);
 
@@ -75,81 +74,44 @@ export function createScene(
   headlight.parent = camera;
   headlight.intensity = 0.6;
 
-  // Загрузка асинхронная: сцена возвращается сразу, модель появится, когда скачается.
+  // NOTE: Загрузка модели асинхронная, поэтому я могу сразу вернуть сцену, а модель появится, когда скачается
   // void — явно говорим «промис не ждём»; ошибки ловятся внутри showTeethModel.
-  void showTeethModel(scene, camera, onModelReady);
+  void setupTeethModel(scene, camera, onModelReady);
   return scene;
-}
+};
 
-// Дожидается модели и настраивает под неё сцену.
-async function showTeethModel(
+//NOTE: Загружает модель и по шагам настраивает под неё сцену
+const setupTeethModel = async (
   scene: Scene,
   camera: ArcRotateCamera,
   onModelReady: OnModelReadyType
-): Promise<void> {
+): Promise<void> => {
   try {
     const teeth = await loadTeethModel(scene);
     if (!teeth) return; // сцену уничтожили, пока модель грузилась
+
     // NOTE: Навожу камеру на модель
     frameCamera(camera, teeth);
 
-    // storeState() сохраняет alpha, beta, radius и target — к ним вернёт restoreState().
-    // Для приложение это - "Запомнить вид как исходный"
-    // после frameCamera- камера уже наведена на модель.
-    // Обязательно до onModelReady: иначе кнопка Reset view станет активной раньше,
-    // чем появится вид, к которому можно вернуться.
+    //NOTE: Сохраняет вид камеры, к нему можно будет вернуться.
+    //Шаг нужно выполнить до onModelReady: иначе кнопка Reset view станет активной раньше, чем появится сохраненный вид
     camera.storeState();
 
-    // Оси координат: X — красная, Y — зелёная, Z — синяя.
-    // Длина осей — радиус модели, чтобы они были соизмеримы с ней.
-    // При загрузке оси скрыты
-    const axes = new AxesViewer(
-      scene,
-      teeth.getBoundingInfo().boundingSphere.radiusWorld
-    );
-    setAxesEnabled(axes, false);
+    //NOTE: создаю оси
+    const axes = createAxes(scene, teeth);
 
-    // Последний шаг: сцена полностью настроена — отдаю пульт в React.
-    onModelReady(createSceneController(camera, axes));
+    //NOTE: Последний шаг: сцена полностью настроена — создаю пульт и отдаю в React.
+    const readyController = createSceneController(camera, axes);
+    onModelReady(readyController);
 
-    // ОШИБКИ ЛОВЯТСЯ ТУТ:
+    // NOTE:ОШИБКИ ЛОВЯТСЯ ТУТ:
     // когда файл загрузился, но меша в нём нет
     // ошибка импорта модели (ImportMeshAsync)
   } catch (error) {
     if (scene.isDisposed) return; // ошибка из-за уничтоженной сцены ожидаема
-    console.error("[teeth] не удалось загрузить модель:", error); //пока что просто пишу в консоль, позже можно показать сообщение на экране
+    console.error("[teeth] не удалось загрузить модель:", error);
   }
-}
-
-// Создаёт пульт. Вызывается, только когда сцена полностью настроена.
-
-function createSceneController(
-  camera: ArcRotateCamera,
-  axes: AxesViewer
-): SceneControllerType {
-  return {
-    resetView() {
-      // Возвращает камеру к виду, сохранённому storeState() в showTeethModel.
-      // инерция обнуляется — камера не «докрутится» после сброса
-      //restoreState() возвращает boolean значение - есть ли вид сохраненный через storeState(). Мне это значение не нужно
-      camera.restoreState();
-    },
-    setAxesVisible(visible) {
-      setAxesEnabled(axes, visible);
-    },
-  };
-}
-
-// Показывает или скрывает оси. У AxesViewer нет своего переключателя видимости,
-// поэтому включаю/выключаю три узла осей (TransformNode).
-// setEnabled(false) выключает узел вместе с дочерними мешами — стрелками осей:
-// Babylon их не обрабатывает и не рисует.
-function setAxesEnabled(axes: AxesViewer, enabled: boolean): void {
-  axes.xAxis.setEnabled(enabled);
-  axes.yAxis.setEnabled(enabled);
-  axes.zAxis.setEnabled(enabled);
-}
-
+};
 // сцена создаст методы для управления setAxesVisible и resetView - они будут вызываться в реакт
 // onModelReady  - для реакта означает, что сцена собрана и интерфейс может ей управлять(кнопки активны)
 

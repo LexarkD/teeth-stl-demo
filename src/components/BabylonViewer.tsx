@@ -1,8 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  Engine,
-  // EngineStore
-} from "@babylonjs/core";
+import { Engine } from "@babylonjs/core";
 import "./BabylonViewer.css";
 import { createScene } from "../scene/createScene";
 import type {
@@ -25,39 +22,38 @@ export function BabylonViewer() {
     null
   );
 
-  // Effect запускается после монтирования, когда <canvas> уже в DOM.
-  // [] — запускается один раз
-  // В dev StrictMode делает mount -> cleanup -> mount - проверка функции очистки.
   useEffect(() => {
+    // NOTE: canvas занимает область на странице и даёт скриптам графического движка поверхность для рисования(буфер рисования)
     const canvas = canvasRef.current;
+    // NOTE: проверка нужна:
+    // 1. Сужаю тип для TypeScript, дальше canvas точно не null.
+    // 2. На будущее. Сейчас useEffect срабатывает, когда <canvas> уже отрендерился. Но в ранйтайме значение null может быть возможено, если в будущем <canvas> рендерится не сразу, а под условием
     if (!canvas) return;
 
-    // Engine — посредник между кодом и видеокартой: держит WebGL-контекст канваса,
-    // загружает данные на GPU и рисует кадры. true = сглаживание (antialias)
+    //NOTE: Engine - посредник между логикой графического движка Babylon и WebGL.
     const engine = new Engine(canvas, true);
-    // Сохраняю контроллер в state — компонент перерисуется, кнопки станут активными.
 
+    //NOTE: Сохраняю контроллер в state - это приведет к тому, что компонент перерисуется, а кнопки станут активными.
     const onModelReady: OnModelReadyType = (readyController) => {
       setController(readyController);
     };
+
+    // NOTE: создаю объект сцены
     const scene = createScene(engine, onModelReady);
 
-    // Цикл кадров (через requestAnimationFrame): функция вызывается перед каждым обновлением экрана.
-    // scene.render() рисует один кадр.
+    // NOTE: Запускаю цикл рендеров сцены
+    // Регистрирую в engine и запускаю цикл отрисовки, () => scene.render() - рисуется каждый кадр и будет выполняться непрерывно
     engine.runRenderLoop(() => {
       scene.render();
     });
 
-    // Следим за размером самого канваса, а не окна.
-    // engine.resize() выставляет размер буфера рисования по CSS-размеру канваса.
-    // Callback срабатывает и сразу после observe() — буфер верный с первого кадра.
+    // NOTE: создаю наблюдатель ResizeObserver, который будет вызывать engine.resize() при каждом изменении размера canvas. Это нужно, чтоб размер буфера рисования совпадал с размером canvas
     const resizeObserver = new ResizeObserver(() => {
       engine.resize();
     });
     resizeObserver.observe(canvas);
 
-    // Cleanup: при размонтировании и в StrictMode после первого mount.
-    // Сначала отключаем observer, чтобы он не вызвал resize() у уничтоженного движка.
+    // NOTE: отключаю наблюдатель, так как следующим будет отключен и движок
     return () => {
       resizeObserver.disconnect();
       engine.dispose(); // останавливает render loop и уничтожает сцены, меши, материалы
@@ -72,11 +68,10 @@ export function BabylonViewer() {
   );
 }
 
-// служебный вывод в консоль - проверка функции очистки
-//  if (import.meta.env.DEV) {
-//         console.info(
-//           "[babylon] cleanup, engines alive:",
-// // EngineStore.Instances.length — сколько движков Babylon сейчас живо
-//           EngineStore.Instances.length
-//         );
-//       }
+// WebGL - графический API браузера.
+// Engine (Babylon.js) — посредник между логикой графического движка Babylon и WebGL.
+// canvas - HTML-элемент: место на странице, которому принадлежит буфер рисования.
+//   Размер на странице (clientWidth/clientHeight) задают CSS и реальный layout отрисовки, единицы - CSS-пиксели.
+// Буфер рисования - пиксели картинки, в которые рисует движок.
+//   Его разрешение - canvas.width/height. engine.resize() делает его равным размеру canvas на странице.
+// Соотношение разрешения буфера и размера на странице определяет плотность пикселей и чёткость картинки.

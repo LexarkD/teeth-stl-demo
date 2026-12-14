@@ -9,9 +9,8 @@ type ViewerControlsPropsType = {
 
 // Панель кнопок поверх просмотрщика. Управляет сценой только через методы пульта.
 export function ViewerControls({ controller }: ViewerControlsPropsType) {
-  // Видны ли оси. Владелец значения — ViewerControls: сцена только выполняет команду.
-  // Начальное значение совпадает со сценой: оси создаются скрытыми.
-  const [axesVisibleState, setAxesVisibleState] = useState(false);
+  //NOTE: Храню состояние видимости осей. Начальное значение совпадает со сценой: оси создаются видимыми.
+  const [axesVisibleState, setAxesVisibleState] = useState(true);
 
   // Переключает оси: запоминает новое значение и сообщает его сцене.
   function toggleAxes() {
