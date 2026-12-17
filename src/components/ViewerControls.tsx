@@ -1,17 +1,14 @@
 import { useState } from "react";
-import type {
-  SceneControllerType,
-  ModelStatusType,
-} from "../scene/sceneControllerType.ts";
+import type { SceneControllerType } from "../scene/sceneControllerType.ts";
+import type { SceneStatusType } from "../scene/sceneStateType";
 import "./ViewerControls.css";
 
 type ViewerControlsPropsType = {
-  // Пульт сцены. null — модель ещё грузится, кнопки неактивны.
   controller: SceneControllerType | null;
-  status: ModelStatusType;
+  status: SceneStatusType;
 };
 
-// Панель кнопок поверх просмотрщика. Управляет сценой только через методы пульта.
+// NOTE: Панель кнопок поверх просмотрщика. Управляет сценой только через методы пульта.
 export const ViewerControls = ({
   controller,
   status,
@@ -20,14 +17,14 @@ export const ViewerControls = ({
   const [axesVisibleState, setAxesVisibleState] = useState(true);
 
   // Переключает оси: запоминает новое значение и сообщает его сцене.
-  function toggleAxes() {
-    if (!controller) return; // пульта нет — модель ещё не загружена
+  const toggleAxes = () => {
+    if (!controller) return;
     const nextState = !axesVisibleState;
-    //setAxesVisibleState -  состояние компонента
+    // NOTE: Cостояние компонента
     setAxesVisibleState(nextState);
-    //setAxesVisible - метод контроллера
+    // NOTE: Метод контроллера
     controller.setAxesVisible(nextState);
-  }
+  };
 
   return (
     <div className="viewer-controls">

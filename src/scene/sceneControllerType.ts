@@ -1,20 +1,10 @@
-import type { AxesViewer } from "@babylonjs/core";
+import type { SceneStatusType, StatusListenerType } from "./sceneStateType";
 
-// NOTE: состояние сцены
-export type SceneStateType =
-  | { status: "loading" }
-  | { status: "ready"; axes: AxesViewer }
-  | { status: "error"; error: Error };
-
-// NOTE: статус для React
-export type ModelStatusType = SceneStateType["status"];
-
-// NOTE: тип слушателя смены статуса. Принимает новый статус
-export type StatusListenerType = (status: ModelStatusType) => void;
-
+// NOTE: Пульт — контракт между сценой и React. React ничего не знает о сцене и работает со сценой только через эти методы.
 export type SceneControllerType = {
   resetView: () => void;
   setAxesVisible: (visible: boolean) => void;
-  getStatus: () => ModelStatusType;
+  getStatus: () => SceneStatusType;
+  // NOTE: Получает слушателя, возвращает функцию отписки
   subscribe: (listener: StatusListenerType) => () => void; // NOTE: subscribe метод пульта, получает листенер, возвращает функцию отписки
 };

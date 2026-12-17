@@ -2,26 +2,25 @@ import { useEffect, useRef, useState } from "react";
 import { Engine } from "@babylonjs/core";
 import "./BabylonViewer.css";
 import { createScene } from "../scene/createScene";
-import type {
-  SceneControllerType,
-  ModelStatusType,
-} from "../scene/sceneControllerType.ts";
+import type { SceneControllerType } from "../scene/sceneControllerType.ts";
+import type { SceneStatusType } from "../scene/sceneStateType";
 import { ViewerControls } from "./ViewerControls";
 
 // Просмотрщик Babylon (React-компонент). Отвечает за жизненный цикл Babylon: Engine, render loop, resize, dispose.
 // Код сцены — в src/scene/, React в него не вмешивается.
 //  React создаёт <canvas> в DOM, через useRef мы получаем на него ссылку и в useEffect отдаём движку.
 //  Дальше React в содержимое канваса не вмешивается — рисует Babylon.
-// Связь со сценой: когда модель загружена, сцена передаёт пульт через onModelReady.
-//  React хранит его в state и отдаёт команды только через методы пульта, к объектам Babylon напрямую не обращается.
-//  Вложенность: экран ← канвас (CSS) ← viewport камеры ← то, что камера видит в мире сцены.
+// Вложенность: экран ← канвас (CSS) ← viewport камеры ← то, что камера видит в мире сцены.
+// Связь со сценой: createScene сразу возвращает сцену и пульт, модель грузится в фоне.
+//  React хранит пульт в state и отдаёт команды только через его методы, к объектам Babylon напрямую не обращается.
+//  Статус загрузки (loading / ready / error) React узнаёт, подписавшись через пульт. Кнопки активны только в статусе ready.
 
 export function BabylonViewer() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [controller, setController] = useState<SceneControllerType | null>(
     null
   );
-  const [status, setStatus] = useState<ModelStatusType>("loading");
+  const [status, setStatus] = useState<SceneStatusType>("loading");
 
   useEffect(() => {
     // NOTE: canvas занимает область на странице и даёт скриптам графического движка поверхность для рисования(буфер рисования)
@@ -37,7 +36,6 @@ export function BabylonViewer() {
     const { scene, sceneController } = createScene(engine);
 
     // NOTE: Добавляю контролер в состояние компонента
-    // TODO: пока не уверен, что нужно будет хранить контролер в состоянии
     setController(sceneController);
 
     const unsubscribe = sceneController.subscribe(setStatus);
