@@ -4,7 +4,7 @@ import type { AxesViewer } from "@babylonjs/core";
 export type SceneStateType =
   | { status: "loading" }
   | { status: "ready"; axes: AxesViewer }
-  | { status: "error"; error: unknown };
+  | { status: "error"; error: Error };
 
 // NOTE: статус для React
 export type ModelStatusType = SceneStateType["status"];

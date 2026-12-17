@@ -26,7 +26,13 @@ export const createSceneController = (camera: ArcRotateCamera) => {
   const sceneController: SceneControllerType = {
     // NOTE: restoreState() возвращает false, если вид не был сохранён через storeState().
     resetView: () => {
-      camera.restoreState();
+      // NOTE: isRestored - был ли сохранён вид через storeState(). Если сохраненного вида нет camera.restoreState() ничего не выполнит, только вернет false
+      const isRestored = camera.restoreState();
+      if (!isRestored) {
+        console.warn(
+          "[scene] resetView: исходный вид не сохранён — storeState() не вызывался"
+        );
+      }
     },
 
     setAxesVisible: (visible) => {
@@ -50,7 +56,12 @@ export const createSceneController = (camera: ArcRotateCamera) => {
 
   // NOTE: Сохраняю ошибку в состояние и ставлю статус error. Ошибку пока что не вывожу в UI
   const markSceneError = (error: unknown) => {
-    changeState({ status: "error", error });
+    const sceneError =
+      error instanceof Error
+        ? error
+        : new Error("Не удалось загрузить модель", { cause: error });
+
+    changeState({ status: "error", error: sceneError });
   };
 
   return { sceneController, markSceneReady, markSceneError };
