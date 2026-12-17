@@ -18,7 +18,7 @@ const MODEL_ROTATION = new Vector3(0, Math.PI, 0);
 // Возвращает null, если сцену уничтожили во время загрузки.
 // Ошибку загрузки не ловит: что с ней делать, решает вызывающий код.
 
-export async function loadTeethModel(scene: Scene): Promise<Mesh | null> {
+export const loadTeethModel = async (scene: Scene): Promise<Mesh | null> => {
   // Скачивает файл, разбирает его и создаёт меш прямо в сцене.
   const result = await ImportMeshAsync(MODEL_URL, scene);
 
@@ -43,7 +43,7 @@ export async function loadTeethModel(scene: Scene): Promise<Mesh | null> {
   // mesh.showBoundingBox = true; //Показать бокс
 
   return mesh;
-}
+};
 
 // getBoundingInfo() возвращает один объект в котором есть и кробока и сфера. Значения о boundingBox(бокс построенный вокруг нашего меша) или boundingSphere(это сфера описанная вокруг boundingBox).
 // Меш может иметь сложную геометрию,а простые фигуры(бокс или сфера) помогают быстро получить приблизительные значения без просчета всех вершин(размер, положение, "отсечение по видимости", т. д)

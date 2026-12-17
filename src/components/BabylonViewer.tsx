@@ -3,9 +3,9 @@ import { Engine } from "@babylonjs/core";
 import "./BabylonViewer.css";
 import { createScene } from "../scene/createScene";
 import type {
-  OnModelReadyType,
   SceneControllerType,
-} from "../scene/sceneControllerType";
+  ModelStatusType,
+} from "../scene/sceneControllerType.ts";
 import { ViewerControls } from "./ViewerControls";
 
 // Просмотрщик Babylon (React-компонент). Отвечает за жизненный цикл Babylon: Engine, render loop, resize, dispose.
@@ -21,6 +21,7 @@ export function BabylonViewer() {
   const [controller, setController] = useState<SceneControllerType | null>(
     null
   );
+  const [status, setStatus] = useState<ModelStatusType>("loading");
 
   useEffect(() => {
     // NOTE: canvas занимает область на странице и даёт скриптам графического движка поверхность для рисования(буфер рисования)
@@ -33,13 +34,13 @@ export function BabylonViewer() {
     //NOTE: Engine - посредник между логикой графического движка Babylon и WebGL.
     const engine = new Engine(canvas, true);
 
-    //NOTE: Сохраняю контроллер в state - это приведет к тому, что компонент перерисуется, а кнопки станут активными.
-    const onModelReady: OnModelReadyType = (readyController) => {
-      setController(readyController);
-    };
+    const { scene, sceneController } = createScene(engine);
 
-    // NOTE: создаю объект сцены
-    const scene = createScene(engine, onModelReady);
+    // NOTE: Добавляю контролер в состояние компонента
+    // TODO: пока не уверен, что нужно будет хранить контролер в состоянии
+    setController(sceneController);
+
+    const unsubscribe = sceneController.subscribe(setStatus);
 
     // NOTE: Запускаю цикл рендеров сцены
     // Регистрирую в engine и запускаю цикл отрисовки, () => scene.render() - рисуется каждый кадр и будет выполняться непрерывно
@@ -55,6 +56,7 @@ export function BabylonViewer() {
 
     // NOTE: отключаю наблюдатель, так как следующим будет отключен и движок
     return () => {
+      unsubscribe();
       resizeObserver.disconnect();
       engine.dispose(); // останавливает render loop и уничтожает сцены, меши, материалы
     };
@@ -63,7 +65,7 @@ export function BabylonViewer() {
   return (
     <div className="babylon-viewer">
       <canvas ref={canvasRef} className="babylon-canvas" />
-      <ViewerControls controller={controller} />
+      <ViewerControls controller={controller} status={status} />
     </div>
   );
 }

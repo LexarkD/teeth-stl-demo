@@ -1,12 +1,20 @@
-// Пульт управления сценой — всё, что React может попросить у сцены.
-// React знает только эти методы и ничего не знает о камере, осях и Babylon.
-// Пульт создаётся, когда модель загружена и сцена настроена, и приходит в React через onModelReady.
-export type SceneControllerType = {
-  resetView(): void;
-  setAxesVisible(visible: boolean): void;
-};
+import type { AxesViewer } from "@babylonjs/core";
 
-// Колбэк «модель готова». Сцена вызывает его один раз, когда модель загружена
-// и сцена настроена, и передаёт пульт.
-// Не вызывается, если сцену уничтожили во время загрузки или загрузка упала.
-export type OnModelReadyType = (controller: SceneControllerType) => void;
+// NOTE: состояние сцены
+export type SceneStateType =
+  | { status: "loading" }
+  | { status: "ready"; axes: AxesViewer }
+  | { status: "error"; error: unknown };
+
+// NOTE: статус для React
+export type ModelStatusType = SceneStateType["status"];
+
+// NOTE: тип слушателя смены статуса. Принимает новый статус
+export type StatusListenerType = (status: ModelStatusType) => void;
+
+export type SceneControllerType = {
+  resetView: () => void;
+  setAxesVisible: (visible: boolean) => void;
+  getStatus: () => ModelStatusType;
+  subscribe: (listener: StatusListenerType) => () => void; // NOTE: subscribe метод пульта, получает листенер, возвращает функцию отписки
+};

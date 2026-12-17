@@ -8,20 +8,17 @@ import {
   Vector3,
   ArcRotateCameraPointersInput,
   type AbstractEngine,
+  type AxesViewer,
 } from "@babylonjs/core";
 import { loadTeethModel } from "./loadTeethModel";
 import { frameCamera } from "./frameCamera";
 import { enableNaturalPanning } from "./naturalPanning";
-import type { OnModelReadyType } from "./sceneControllerType";
 import { enableAdaptiveRotation } from "./adaptiveRotation";
-import { createSceneController } from "./createSceneController";
 import { createAxes } from "./axes";
+import { createSceneController } from "./createSceneController";
 
 //NOTE: Создает сцену
-export const createScene = (
-  engine: AbstractEngine,
-  onModelReady: OnModelReadyType
-): Scene => {
+export const createScene = (engine: AbstractEngine) => {
   const scene = new Scene(engine);
   scene.clearColor = new Color4(0.09, 0.09, 0.11, 1);
 
@@ -76,15 +73,21 @@ export const createScene = (
 
   // NOTE: Загрузка модели асинхронная, поэтому я могу сразу вернуть сцену, а модель появится, когда скачается
   // void — явно говорим «промис не ждём»; ошибки ловятся внутри showTeethModel.
-  void setupTeethModel(scene, camera, onModelReady);
-  return scene;
+  //void setupTeethModel(scene, camera, onModelReady);
+  // void setupTeethModel(scene, camera, onModelReady);
+  // return scene;
+  const { sceneController, markSceneReady, markSceneError } =
+    createSceneController(camera);
+  void setupTeethModel(scene, camera, markSceneReady, markSceneError);
+  return { scene, sceneController };
 };
 
 //NOTE: Загружает модель и по шагам настраивает под неё сцену
 const setupTeethModel = async (
   scene: Scene,
   camera: ArcRotateCamera,
-  onModelReady: OnModelReadyType
+  markSceneReady: (axes: AxesViewer) => void,
+  markSceneError: (error: unknown) => void
 ): Promise<void> => {
   try {
     const teeth = await loadTeethModel(scene);
@@ -94,26 +97,24 @@ const setupTeethModel = async (
     frameCamera(camera, teeth);
 
     //NOTE: Сохраняет вид камеры, к нему можно будет вернуться.
-    //Шаг нужно выполнить до onModelReady: иначе кнопка Reset view станет активной раньше, чем появится сохраненный вид
     camera.storeState();
 
     //NOTE: создаю оси
     const axes = createAxes(scene, teeth);
 
-    //NOTE: Последний шаг: сцена полностью настроена — создаю пульт и отдаю в React.
-    const readyController = createSceneController(camera, axes);
-    onModelReady(readyController);
+    //NOTE: Передаю оси контроллеру и сообщаю, что сцена готова
+    markSceneReady(axes);
 
-    // NOTE:ОШИБКИ ЛОВЯТСЯ ТУТ:
-    // когда файл загрузился, но меша в нём нет
-    // ошибка импорта модели (ImportMeshAsync)
+    // NOTE: Сюда попадают:
+    // - отклонённый ImportMeshAsync (нет файла, нет сети, файл повреждён);
+    // - throw из loadTeethModel (в файле нет меша);
+    // - любые ошибки шагов настройки (frameCamera, createAxes и т. д.).
   } catch (error) {
     if (scene.isDisposed) return; // ошибка из-за уничтоженной сцены ожидаема
     console.error("[teeth] не удалось загрузить модель:", error);
+    markSceneError(error);
   }
 };
-// сцена создаст методы для управления setAxesVisible и resetView - они будут вызываться в реакт
-// onModelReady  - для реакта означает, что сцена собрана и интерфейс может ей управлять(кнопки активны)
 
 // Как идут события:
 // 1. BabylonViewer в useEffect создаёт Engine и вызывает createScene(engine, onModelReady).
