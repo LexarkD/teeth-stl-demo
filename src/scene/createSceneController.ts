@@ -12,7 +12,7 @@ export const createSceneController = (
 
   // NOTE: restoreState() возвращает false, если вид не был сохранён через storeState().
   resetView: () => {
-    // NOTE: isRestored - был ли сохранён вид через storeState(). Если сохраненного вида нет camera.restoreState() ничего не выполнит, только вернет false
+    // isRestored - был ли сохранён вид через storeState(). Если сохраненного вида нет camera.restoreState() ничего не выполнит, только вернет false
     const isRestored = camera.restoreState();
     if (!isRestored) {
       console.warn(
@@ -26,6 +26,6 @@ export const createSceneController = (
     if (state.status === "ready") setAxesEnabled(state.axes, visible);
   },
 
-  // NOTE: Пульт передаёт подписку хранилища как есть
+  // Пульт передаёт подписку хранилища как есть
   subscribe: store.subscribe,
 });

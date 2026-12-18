@@ -23,14 +23,14 @@ export function BabylonViewer() {
   const [status, setStatus] = useState<SceneStatusType>("loading");
 
   useEffect(() => {
-    // NOTE: canvas занимает область на странице и даёт скриптам графического движка поверхность для рисования(буфер рисования)
+    //  canvas занимает область на странице и даёт скриптам графического движка поверхность для рисования(буфер рисования)
     const canvas = canvasRef.current;
     // NOTE: проверка нужна:
     // 1. Сужаю тип для TypeScript, дальше canvas точно не null.
     // 2. На будущее. Сейчас useEffect срабатывает, когда <canvas> уже отрендерился. Но в ранйтайме значение null может быть возможено, если в будущем <canvas> рендерится не сразу, а под условием
     if (!canvas) return;
 
-    //NOTE: Engine - посредник между логикой графического движка Babylon и WebGL.
+    // Engine - посредник между логикой графического движка Babylon и WebGL.
     const engine = new Engine(canvas, true);
 
     const { scene, sceneController } = createScene(engine);
@@ -40,13 +40,12 @@ export function BabylonViewer() {
 
     const unsubscribe = sceneController.subscribe(setStatus);
 
-    // NOTE: Запускаю цикл рендеров сцены
-    // Регистрирую в engine и запускаю цикл отрисовки, () => scene.render() - рисуется каждый кадр и будет выполняться непрерывно
+    // Цикл рендеров сцены. Регистрирую в engine и запускаю цикл отрисовки, () => scene.render() - рисуется каждый кадр и будет выполняться непрерывно
     engine.runRenderLoop(() => {
       scene.render();
     });
 
-    // NOTE: создаю наблюдатель ResizeObserver, который будет вызывать engine.resize() при каждом изменении размера canvas. Это нужно, чтоб размер буфера рисования совпадал с размером canvas
+    // Наблюдатель ResizeObserver, который будет вызывать engine.resize() при каждом изменении размера canvas. Это нужно, чтоб размер буфера рисования совпадал с размером canvas
     const resizeObserver = new ResizeObserver(() => {
       engine.resize();
     });

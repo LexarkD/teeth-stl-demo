@@ -1,7 +1,6 @@
 import { AxesViewer, type AbstractMesh, type Scene } from "@babylonjs/core";
 
-// Оси координат: X — красная, Y — зелёная, Z — синяя.
-// Длина осей — радиус модели, чтобы они были соизмеримы с ней.
+// Длина осей = радиус модели
 // AxesViewer сразу после создания виден
 export const createAxes = (scene: Scene, model: AbstractMesh): AxesViewer =>
   new AxesViewer(scene, model.getBoundingInfo().boundingSphere.radiusWorld);

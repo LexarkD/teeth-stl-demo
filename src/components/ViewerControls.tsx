@@ -13,7 +13,7 @@ export const ViewerControls = ({
   controller,
   status,
 }: ViewerControlsPropsType) => {
-  //NOTE: Храню состояние видимости осей. Начальное значение совпадает со сценой: оси создаются видимыми.
+  // Состояние видимости осей. Начальное значение совпадает со сценой: оси создаются видимыми.
   const [axesVisibleState, setAxesVisibleState] = useState(true);
 
   // Переключает оси: запоминает новое значение и сообщает его сцене.
