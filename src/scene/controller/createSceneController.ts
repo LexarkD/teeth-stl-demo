@@ -1,7 +1,7 @@
 import type { ArcRotateCamera } from "@babylonjs/core";
-import type { SceneControllerType } from "./sceneControllerType";
-import { setAxesEnabled } from "./axes";
-import type { SceneStoreReaderType } from "./sceneStore";
+import type { SceneControllerType } from "./sceneControllerType.ts";
+import { setAxesEnabled } from "../helpers/axes.ts";
+import type { SceneStoreReaderType } from "../state/sceneStore.ts";
 
 // NOTE: Камера есть с самого начала (создаётся в createScene), поэтому передаётся сразу. Оси появятся только после загрузки модели.
 export const createSceneController = (

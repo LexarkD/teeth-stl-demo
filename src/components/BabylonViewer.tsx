@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Engine } from "@babylonjs/core";
 import "./BabylonViewer.css";
-import { createScene } from "../scene/createScene";
-import type { SceneControllerType } from "../scene/sceneControllerType.ts";
-import type { SceneStatusType } from "../scene/sceneStateType";
-import { ViewerControls } from "./ViewerControls";
+import {
+  createScene,
+  type SceneControllerType,
+  type SceneStatusType,
+} from "../scene/index.ts";
+import { ViewerControls } from "./ViewerControls.tsx";
 
 // Просмотрщик Babylon (React-компонент). Отвечает за жизненный цикл Babylon: Engine, render loop, resize, dispose.
 // Код сцены — в src/scene/, React в него не вмешивается.

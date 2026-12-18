@@ -9,11 +9,11 @@ import {
   ArcRotateCameraPointersInput,
   type AbstractEngine,
 } from "@babylonjs/core";
-import { enableNaturalPanning } from "./naturalPanning";
-import { enableAdaptiveRotation } from "./adaptiveRotation";
-import { createSceneController } from "./createSceneController";
-import { createSceneStore } from "./sceneStore.ts";
-import { setupTeethModel } from "./setupTeethModel.ts";
+import { enableNaturalPanning } from "./camera/naturalPanning.ts";
+import { enableAdaptiveRotation } from "./camera/adaptiveRotation.ts";
+import { createSceneController } from "./controller/createSceneController.ts";
+import { createSceneStore } from "./state/sceneStore.ts";
+import { setupTeethModel } from "./model/setupTeethModel.ts";
 
 // NOTE: createScene возвращает сцену и контроллер в компонент сразу, модель появляется после окончания загрузки
 export const createScene = (engine: AbstractEngine) => {

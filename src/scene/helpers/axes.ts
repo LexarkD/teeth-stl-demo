@@ -5,7 +5,7 @@ import { AxesViewer, type AbstractMesh, type Scene } from "@babylonjs/core";
 export const createAxes = (scene: Scene, model: AbstractMesh): AxesViewer =>
   new AxesViewer(scene, model.getBoundingInfo().boundingSphere.radiusWorld);
 
-// Показывает или скрывает оси. У AxesViewer нет своего переключателя видимости,
+// NOTE: Показывает или скрывает оси. У AxesViewer нет своего переключателя видимости,
 // поэтому использую setEnabled(enabled) на три узла осей (TransformNode):
 // enabled = false -> Babylon их не обрабатывает и не рисует
 export const setAxesEnabled = (axes: AxesViewer, enabled: boolean): void => {

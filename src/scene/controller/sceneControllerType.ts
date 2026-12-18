@@ -1,4 +1,7 @@
-import type { SceneStatusType, StatusListenerType } from "./sceneStateType";
+import type {
+  SceneStatusType,
+  StatusListenerType,
+} from "../state/sceneStateType.ts";
 
 // NOTE: Пульт — контракт между сценой и React. React ничего не знает о сцене и работает со сценой только через эти методы.
 export type SceneControllerType = {

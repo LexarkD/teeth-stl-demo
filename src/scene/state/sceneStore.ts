@@ -1,4 +1,4 @@
-import type { SceneStateType, StatusListenerType } from "./sceneStateType";
+import type { SceneStateType, StatusListenerType } from "./sceneStateType.ts";
 
 // NOTE: Создает хранилище состояния сцены. Может
 // Хранилище состояния сцены: хранит состояние, меняет его и оповещает подписчиков. Не имеет связи с Babylon и React

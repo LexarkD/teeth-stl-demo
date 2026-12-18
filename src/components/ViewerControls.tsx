@@ -1,6 +1,8 @@
 import { useState } from "react";
-import type { SceneControllerType } from "../scene/sceneControllerType.ts";
-import type { SceneStatusType } from "../scene/sceneStateType";
+import {
+  type SceneControllerType,
+  type SceneStatusType,
+} from "../scene/index.ts";
 import "./ViewerControls.css";
 
 type ViewerControlsPropsType = {

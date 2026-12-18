@@ -1,8 +1,8 @@
 import { loadTeethModel } from "./loadTeethModel.ts";
 import { ArcRotateCamera, Scene } from "@babylonjs/core";
-import { frameCamera } from "./frameCamera";
-import { createAxes } from "./axes";
-import { type SetSceneStateType } from "./sceneStore.ts";
+import { frameCamera } from "../camera/frameCamera.ts";
+import { createAxes } from "../helpers/axes.ts";
+import { type SetSceneStateType } from "../state/sceneStore.ts";
 
 //NOTE: Загружает модель и по шагам настраивает под неё сцену
 export const setupTeethModel = async (
