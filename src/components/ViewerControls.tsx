@@ -10,7 +10,7 @@ type ViewerControlsPropsType = {
   status: SceneStatusType;
 };
 
-// NOTE: Панель кнопок поверх просмотрщика. Управляет сценой только через методы пульта.
+// NOTE: Панель кнопок поверх просмотрщика.
 export const ViewerControls = ({
   controller,
   status,
@@ -18,7 +18,6 @@ export const ViewerControls = ({
   // Состояние видимости осей. Начальное значение совпадает со сценой: оси создаются видимыми.
   const [axesVisibleState, setAxesVisibleState] = useState(true);
 
-  // Переключает оси: запоминает новое значение и сообщает его сцене.
   const toggleAxes = () => {
     if (!controller) return;
     const nextState = !axesVisibleState;

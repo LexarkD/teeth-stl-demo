@@ -10,9 +10,8 @@ export const createSceneController = (
 ): SceneControllerType => ({
   getStatus: () => store.getState().status,
 
-  // NOTE: restoreState() возвращает false, если вид не был сохранён через storeState().
+  // NOTE: Возвращение положения камеры к storeState().
   resetView: () => {
-    // isRestored - был ли сохранён вид через storeState(). Если сохраненного вида нет camera.restoreState() ничего не выполнит, только вернет false
     const isRestored = camera.restoreState();
     if (!isRestored) {
       console.warn(

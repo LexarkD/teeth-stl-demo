@@ -8,6 +8,6 @@ export type SceneControllerType = {
   resetView: () => void;
   setAxesVisible: (visible: boolean) => void;
   getStatus: () => SceneStatusType;
-  // NOTE: Получает слушателя, возвращает функцию отписки
-  subscribe: (listener: StatusListenerType) => () => void; // NOTE: subscribe метод пульта, получает листенер, возвращает функцию отписки
+  // Получает слушателя, возвращает функцию отписки
+  subscribe: (listener: StatusListenerType) => () => void;
 };

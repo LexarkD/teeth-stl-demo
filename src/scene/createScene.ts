@@ -22,10 +22,11 @@ export const createScene = (engine: AbstractEngine) => {
 
   const camera = new ArcRotateCamera(
     "camera",
-    -Math.PI / 2, // вид спереди: камера стоит на стороне -Z.
-    Math.PI / 3, // камера на 30° выше горизонта
-    10, //  radius = 10, временное значение: настоящее расстояние посчитает frameCamera, когда станет известен размер модели.
-    new Vector3(0, 0, 0), // начальный таргет камеры
+    // Начальные параметры камеры
+    -Math.PI / 2,
+    Math.PI / 3,
+    10,
+    new Vector3(0, 0, 0),
     scene
   );
 
@@ -38,27 +39,26 @@ export const createScene = (engine: AbstractEngine) => {
   // NOTE: Инерция сдвига, зума и вращения отключена.
   camera.inertia = 0;
   camera.panningInertia = 0;
-  // Отключен дефолтный сброс по двойному тапу и кнопке "\".
+  // NOTE: Отключен дефолтный сброс по двойному тапу и кнопке "\"
   camera.useInputToRestoreState = false;
   // Сдвиг с пальцем 1:1. Дефолтная величина сдвига очень медленная.
   enableNaturalPanning(camera);
-  // Вращение - свайп на ширину канваса вращает модель на 90° на любом экране.
+  // Вращение - свайп на ширину канваса вращает модель на 90° на любом экране
   enableAdaptiveRotation(camera);
   // NOTE: Настройка жеста двумя пальцами —  либо режим сдвиг, либо режим зум. Исключает ложные срабатывания на сенсорном экране
   const pointers = camera.inputs.attached["pointers"];
   if (pointers instanceof ArcRotateCameraPointersInput) {
     pointers.multiTouchPanAndZoom = false;
   }
-  // NOTE: Порог расстояния в пикселях «сдвиг или зум»
+  // Порог расстояния в пикселях «сдвиг или зум»
   camera.pinchToPanMaxDistance = 8;
 
-  // NOTE: Заполняющий свет «небо/земля»: сверху светлее, снизу groundColor,
+  // Заполняющий свет
   const ambient = new HemisphericLight("ambient", new Vector3(0, 1, 0), scene);
   ambient.intensity = 0.5;
   ambient.groundColor = new Color3(0.3, 0.3, 0.32);
   ambient.specular = Color3.Black();
-
-  // NOTE: Точечный свет, привязан к камере.  Дает блик
+  // Точечный свет, привязан к камере.  Дает блик
   const headlight = new PointLight("headlight", new Vector3(0, 0, 0), scene);
   // position (0,0,0) считается относительно родителя (здесь родитель камера)
   headlight.parent = camera;
@@ -66,30 +66,14 @@ export const createScene = (engine: AbstractEngine) => {
 
   // NOTE: Хранилище — владелец состояния сцены.
   const store = createSceneStore();
-  // NOTE: Контроллер сцены
+
+  // NOTE: Раздельный доступ к хранилищу: setupTeethModel получает только setState, sceneController - getState и subscribe
+  // Контроллер сцены
   const sceneController = createSceneController(camera, {
     getState: store.getState,
     subscribe: store.subscribe,
   });
-
-  // setupTeethModel асинхронная. void — не жду сетап модели, сразу отдаю в react сцену и контроллер.
-  // NOTE: Ошибки ловятся внутри setupTeethModel.
+  // NOTE: setupTeethModel асинхронная. void — не жду модель, сразу отдаю в react сцену и контроллер. Ошибки ловятся внутри setupTeethModel.
   void setupTeethModel(scene, camera, store.setState);
   return { scene, sceneController };
 };
-
-// Как идут события:
-// 1. BabylonViewer в useEffect создаёт Engine и вызывает createScene(engine).
-// 2. createScene настраивает камеру и свет, создаёт хранилище (статус "loading") и пульт,
-//    запускает загрузку модели и сразу возвращает { scene, sceneController }:
-//    сцена нужна React для render loop, пульт — для кнопок.
-// 3. BabylonViewer сохраняет пульт в state и подписывается через него на смену статуса.
-//    Пока статус "loading", кнопки неактивны.
-// 4. Модель загрузилась. setupTeethModel калибрует её (calibrateMesh: поворот, центр в (0,0,0),
-//    запекание в вершины), назначает материал, наводит камеру (frameCamera), запоминает
-//    исходный вид (storeState) и создаёт оси (сразу видимыми).
-// 5. setupTeethModel записывает в хранилище { status: "ready", axes }. Хранилище оповещает
-//    подписчиков, React получает "ready" и перерисовывается — кнопки становятся активными.
-// Если загрузка упала, в хранилище записывается { status: "error", error }, кнопки остаются неактивными.
-// Если сцену уничтожили во время загрузки (StrictMode), setupTeethModel выходит, не меняя состояние:
-//    React к этому моменту уже отписался в cleanup.

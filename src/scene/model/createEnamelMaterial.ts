@@ -7,7 +7,7 @@ export const createEnamelMaterial = (scene: Scene): StandardMaterial => {
   enamel.diffuseColor = new Color3(0.93, 0.9, 0.82);
   // Цвет блика
   enamel.specularColor = new Color3(0.4, 0.4, 0.38);
-  // Острота блика (чем больше значение, тем меньше и резче блик).
+  // Острота блика
   enamel.specularPower = 64;
   return enamel;
 };

@@ -8,15 +8,7 @@ import {
 } from "../scene/index.ts";
 import { ViewerControls } from "./ViewerControls.tsx";
 
-// Просмотрщик Babylon (React-компонент). Отвечает за жизненный цикл Babylon: Engine, render loop, resize, dispose.
-// Код сцены — в src/scene/, React в него не вмешивается.
-//  React создаёт <canvas> в DOM, через useRef мы получаем на него ссылку и в useEffect отдаём движку.
-//  Дальше React в содержимое канваса не вмешивается — рисует Babylon.
-// Вложенность: экран ← канвас (CSS) ← viewport камеры ← то, что камера видит в мире сцены.
-// Связь со сценой: createScene сразу возвращает сцену и пульт, модель грузится в фоне.
-//  React хранит пульт в state и отдаёт команды только через его методы, к объектам Babylon напрямую не обращается.
-//  Статус загрузки (loading / ready / error) React узнаёт, подписавшись через пульт. Кнопки активны только в статусе ready.
-
+// NOTE: Просмотрщик BabylonViewer. Отвечает за жизненный цикл Babylon
 export function BabylonViewer() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [controller, setController] = useState<SceneControllerType | null>(
@@ -25,39 +17,36 @@ export function BabylonViewer() {
   const [status, setStatus] = useState<SceneStatusType>("loading");
 
   useEffect(() => {
-    //  canvas занимает область на странице и даёт скриптам графического движка поверхность для рисования(буфер рисования)
     const canvas = canvasRef.current;
-    // NOTE: проверка нужна:
-    // 1. Сужаю тип для TypeScript, дальше canvas точно не null.
-    // 2. На будущее. Сейчас useEffect срабатывает, когда <canvas> уже отрендерился. Но в ранйтайме значение null может быть возможено, если в будущем <canvas> рендерится не сразу, а под условием
+    // NOTE: Проверяю наличие канваса, сужаю тип
     if (!canvas) return;
 
-    // Engine - посредник между логикой графического движка Babylon и WebGL.
     const engine = new Engine(canvas, true);
 
     const { scene, sceneController } = createScene(engine);
 
-    // NOTE: Добавляю контролер в состояние компонента
+    // Контролер в состояние компонента
     setController(sceneController);
 
+    // NOTE: Доюавляю слушателя, получаю функцию отписки
     const unsubscribe = sceneController.subscribe(setStatus);
 
-    // Цикл рендеров сцены. Регистрирую в engine и запускаю цикл отрисовки, () => scene.render() - рисуется каждый кадр и будет выполняться непрерывно
+    // Цикл рендеров сцены
     engine.runRenderLoop(() => {
       scene.render();
     });
 
-    // Наблюдатель ResizeObserver, который будет вызывать engine.resize() при каждом изменении размера canvas. Это нужно, чтоб размер буфера рисования совпадал с размером canvas
+    // Наблюдатель ResizeObserver, сопоставляет размер буфера рисования с размером canvas
     const resizeObserver = new ResizeObserver(() => {
       engine.resize();
     });
     resizeObserver.observe(canvas);
 
-    // NOTE: отключаю наблюдатель, так как следующим будет отключен и движок
+    // Очистка
     return () => {
       unsubscribe();
       resizeObserver.disconnect();
-      engine.dispose(); // останавливает render loop и уничтожает сцены, меши, материалы
+      engine.dispose();
     };
   }, []);
 
@@ -68,11 +57,3 @@ export function BabylonViewer() {
     </div>
   );
 }
-
-// WebGL - графический API браузера.
-// Engine (Babylon.js) — посредник между логикой графического движка Babylon и WebGL.
-// canvas - HTML-элемент: место на странице, которому принадлежит буфер рисования.
-//   Размер на странице (clientWidth/clientHeight) задают CSS и реальный layout отрисовки, единицы - CSS-пиксели.
-// Буфер рисования - пиксели картинки, в которые рисует движок.
-//   Его разрешение - canvas.width/height. engine.resize() делает его равным размеру canvas на странице.
-// Соотношение разрешения буфера и размера на странице определяет плотность пикселей и чёткость картинки.

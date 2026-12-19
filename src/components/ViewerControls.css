@@ -1,7 +1,3 @@
-/* Панель кнопок в правом верхнем углу просмотрщика.
-   position: absolute отсчитывается от .babylon-viewer (у него position: relative).
-   max(8px, env(...)) — отступ не меньше 8px и не меньше «безопасной зоны»
-   (вырез камеры, скруглённые углы экрана). */
 .viewer-controls {
   position: absolute;
   top: max(8px, env(safe-area-inset-top));
@@ -20,8 +16,8 @@
   color: #1a1a1e;
   font-size: 15px;
   cursor: pointer;
-  user-select: none; /* долгое нажатие на телефоне не выделяет текст */
-  -webkit-tap-highlight-color: transparent; /* без синей вспышки при тапе на Android */
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 @media (hover: hover) {
   .viewer-controls button:hover:not(:disabled) {

@@ -1,12 +1,10 @@
 import type { SceneStateType, StatusListenerType } from "./sceneStateType.ts";
 
-// NOTE: Создает хранилище состояния сцены. Может
-// Хранилище состояния сцены: хранит состояние, меняет его и оповещает подписчиков. Не имеет связи с Babylon и React
+// NOTE: Хранилище состояния сцены: хранит состояние, меняет его и оповещает подписчиков. Не имеет связи с Babylon и React
 export const createSceneStore = () => {
-  // NOTE: Хранит состояние сцены.
+  //состояние сцены
   let state: SceneStateType = { status: "loading" };
 
-  // NOTE: экземпляр Set не позволяет добавить два одинаковых слушателя + имеет удобные методы для работы с коллекцией
   const listeners = new Set<StatusListenerType>();
 
   return {
@@ -26,11 +24,11 @@ export const createSceneStore = () => {
   };
 };
 
-// NOTE: ReturnType<typeof createSceneStore> — это тип «то, что возвращает функция». TypeScript выводит его сам, и тип не нужно описывать вручную.
+// ReturnType<typeof createSceneStore> — это тип «то, что возвращает функция». TypeScript выводит его сам
 export type SceneStoreType = ReturnType<typeof createSceneStore>;
-// NOTE: Тип одной функции записи, для тех, кому нужно только менять состояние
+// Тип одной функции записи, когда кому нужно только менять состояние
 export type SetSceneStateType = SceneStoreType["setState"];
-// NOTE: Доступ только на чтение и подписку — для пульта.
+// Доступ только на чтение и подписку — для пульта.
 export type SceneStoreReaderType = Pick<
   SceneStoreType,
   "getState" | "subscribe"

@@ -13,7 +13,7 @@ const MIN_DISTANCE_TO_MODEL_RADIUS = 0.7;
 // Максимальное расстояние камеры до центра вращения
 const MAX_DISTANCE_TO_START_DISTANCE = 3;
 
-// NOTE: Модель помещается в кадр камеры, адаптировано под разные размеры экранов.  Центр меша в (0,0,0): от этой точки считается panningDistanceLimit.
+// NOTE: Модель размещается в кадре камеры, взависимости от размера канваса(здесь экрана).  Центр меша в (0,0,0).
 export const frameCamera = (
   camera: ArcRotateCamera,
   mesh: AbstractMesh
@@ -25,10 +25,8 @@ export const frameCamera = (
   camera.lowerRadiusLimit = null;
   camera.upperRadiusLimit = null;
 
-  // NOTE: Задаю отступ между краем кадра и сферой, описанной вокруг модели, по узкой стороне кадра. По умолчанию отступа нет - zoomOnFactor = 1
+  // NOTE: Задаю отступ между краем кадра и сферой, описанной вокруг модели, по узкой стороне кадра.
   camera.zoomOnFactor = 1 + FRAME_PADDING;
-  // Пересчитывает camera.radius так, чтоб модель помещалась в кадр с учетом нового zoomOnFactor. true — не трогать maxZ, он выставляется ниже в коде
-  // Побочный эффект ставит таргет камеры в центр меша(здесь таргет находился в центре меша изначально)
   camera.zoomOn([mesh], true);
 
   // Пределы для camera.radius. Babylon проверяет их каждый кадр, при любом вводе
